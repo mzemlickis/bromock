@@ -1,0 +1,1280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Browser Mockup Studio</title>
+<style>
+:root {
+  --ink: #1d1d1f;
+  --muted: #6e727a;
+  --line: #e4e5e8;
+  --bg: #f3f3f1;
+  --accent: #f04b32;
+  --panel: #fff;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 14px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+svg { display: block; }
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+.app {
+  max-width: 1560px;
+  margin: 0 auto;
+  padding: 20px 24px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.brand { display: flex; flex-direction: column; gap: 2px; }
+.brand strong { font-size: 16px; letter-spacing: -0.03em; }
+.brand span { color: var(--muted); font-size: 12.5px; }
+.actions { display: flex; gap: 8px; align-items: center; }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  font-weight: 600;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.btn:hover { border-color: #c9cbd0; }
+.btn.dark { background: var(--ink); border-color: var(--ink); color: #fff; }
+.btn.accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.icon { width: 40px; padding: 0; }
+.btn:disabled { opacity: 0.42; cursor: not-allowed; }
+.btn:disabled:hover { border-color: inherit; }
+
+.main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 18px;
+  align-items: start;
+}
+.canvas { position: relative; min-width: 0; }
+.canvas.drag::after {
+  content: "Drop a video, or an image for the background";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  border-radius: 28px;
+  background: rgba(0, 0, 0, 0.62);
+  color: #fff;
+  font-weight: 650;
+  font-size: 16px;
+  text-align: center;
+}
+.side {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 4px 16px 14px;
+  position: sticky;
+  top: 16px;
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+}
+details { border-bottom: 1px solid var(--line); padding: 12px 0; }
+details:last-of-type { border-bottom: 0; }
+summary {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #858991;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; font-size: 16px; font-weight: 500; color: #9aa0a8; }
+details[open] summary::after { content: "–"; }
+.row { margin-top: 12px; }
+.row label, .row .lbl {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.row .head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.row .head label { margin: 0; }
+.row output { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+input[type="text"], input[type="url"], select {
+  width: 100%;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0 10px;
+  background: #fff;
+}
+input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); }
+input[type="file"] { display: none; }
+input[type="color"] {
+  width: 36px;
+  height: 36px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+.seg {
+  display: flex;
+  background: #f1f2f4;
+  border-radius: 9px;
+  padding: 3px;
+  gap: 3px;
+}
+.seg button {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  border-radius: 6px;
+  padding: 6px 4px;
+  font-size: 12px;
+  color: #666;
+}
+.seg button.active {
+  background: #fff;
+  color: #222;
+  font-weight: 650;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+.presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.preset {
+  aspect-ratio: 1;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0;
+  background-size: cover;
+  background-position: center;
+}
+.preset.active { outline: 2px solid var(--accent); outline-offset: 1px; }
+.color-row, .favicon, .check { display: flex; align-items: center; gap: 10px; }
+.check { font-size: 13px; font-weight: 600; }
+.check input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+.favicon-preview {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #f6f6f7;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  flex: 0 0 auto;
+  color: #9aa0a8;
+}
+.favicon-preview img { width: 100%; height: 100%; object-fit: cover; }
+.stack { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.textbtn {
+  border: 0;
+  background: none;
+  padding: 2px 0;
+  color: #444;
+  font-size: 12px;
+  font-weight: 650;
+}
+.textbtn:hover { color: var(--ink); }
+.textbtn.danger { color: #b42318; }
+.hint { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+.filechip {
+  margin: 12px 0 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #f4f5f6;
+  font-size: 12px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.foot { margin: 4px 0 0; }
+
+.empty {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 20px;
+  font: inherit;
+}
+.empty b { display: block; font-size: 16px; margin: 10px 0 4px; }
+.empty p { margin: 0; font-size: 13px; opacity: 0.72; }
+.up {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--accent);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+  display: grid;
+  place-items: center;
+  margin: 0 auto;
+}
+#mount .bm-content video { cursor: pointer; }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translate(-50%, 12px);
+  background: var(--ink);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.2s ease;
+  z-index: 20;
+  max-width: min(440px, 92vw);
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+body.preview-mode { overflow: hidden; }
+body.preview-mode .app {
+  max-width: none;
+  width: 100%;
+  height: 100dvh;
+  padding: 0;
+  gap: 0;
+}
+body.preview-mode .top,
+body.preview-mode .side { display: none !important; }
+body.preview-mode .main,
+body.preview-mode .canvas,
+body.preview-mode #mount {
+  display: block;
+  height: 100%;
+  min-height: 0;
+}
+body.preview-mode #mount .bm-stage {
+  height: 100%;
+  min-height: 100%;
+  border-radius: 0;
+}
+body.preview-mode .canvas.drag::after { border-radius: 0; }
+.btn kbd {
+  font: 600 10px/1 ui-sans-serif, system-ui, sans-serif;
+  padding: 3px 5px;
+  border-radius: 5px;
+  background: #f1f2f4;
+  color: #666;
+  border: 1px solid var(--line);
+}
+
+@media (max-width: 1000px) {
+  .main { grid-template-columns: 1fr; }
+  .side { position: static; max-height: none; }
+}
+@media (max-width: 560px) {
+  .app { padding: 12px; }
+  .btn .t { display: none; }
+  .btn { padding: 0 12px; }
+}
+</style>
+<style id="bmStyle"></style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <strong>Browser Mockup Studio</strong>
+      <span>Shape the window, then paste the embed into any page.</span>
+    </div>
+    <div class="actions">
+      <button class="btn accent" id="uploadBtn" type="button">
+        <span id="uploadIcon"></span><span class="t" id="uploadLabel">Upload video</span>
+      </button>
+      <button class="btn dark" id="copyBtn" type="button" disabled>
+        <span id="copyIcon"></span><span class="t">Copy embed</span>
+      </button>
+      <button class="btn icon" id="downloadBtn" type="button" disabled title="Download HTML" aria-label="Download HTML"></button>
+      <button class="btn" id="previewBtn" type="button" aria-pressed="false" title="Fill the tab. Press again to show the controls.">
+        <span id="previewIcon"></span><span>Preview</span><kbd id="previewKey">⌘⇧P</kbd>
+      </button>
+    </div>
+    <input id="videoFile" type="file" accept="video/mp4,video/webm,video/quicktime,video/ogg,.mp4,.webm,.mov,.m4v,.ogv">
+  </header>
+
+  <div class="main">
+    <div class="canvas" id="canvas"><div id="mount"></div></div>
+
+    <aside class="side">
+      <details open>
+        <summary>Website</summary>
+        <div class="row">
+          <label for="siteName">Name</label>
+          <input id="siteName" type="text" value="yourwebsite.com" spellcheck="false" autocomplete="off">
+        </div>
+        <div class="row">
+          <span class="lbl">Favicon</span>
+          <div class="favicon">
+            <div class="favicon-preview" id="faviconPreview">
+              <img id="faviconImg" alt="" hidden>
+              <span id="faviconFallback"></span>
+            </div>
+            <div class="stack">
+              <button class="textbtn" id="faviconUpload" type="button">Upload image</button>
+              <button class="textbtn danger" id="faviconClear" type="button" hidden>Remove</button>
+            </div>
+          </div>
+          <input id="faviconFile" type="file" accept="image/*">
+        </div>
+        <div class="row">
+          <label for="faviconUrl">Or favicon URL</label>
+          <input id="faviconUrl" type="url" placeholder="https://…/favicon.png" spellcheck="false">
+        </div>
+      </details>
+
+      <details open>
+        <summary>Video</summary>
+        <p class="filechip" id="fileChip" hidden></p>
+        <div class="row">
+          <label for="videoUrl">Hosted URL or path</label>
+          <input id="videoUrl" type="text" placeholder="https://…/demo.mp4 or videos/demo.mp4" spellcheck="false">
+        </div>
+        <div class="row">
+          <span class="lbl">Sizing</span>
+          <div class="seg" id="fitSeg" role="group" aria-label="Video sizing">
+            <button type="button" data-v="contain" class="active" aria-pressed="true">Fit</button>
+            <button type="button" data-v="cover" aria-pressed="false">Fill</button>
+          </div>
+        </div>
+        <div class="row">
+          <label for="ratio">Aspect ratio</label>
+          <select id="ratio">
+            <option value="auto">Auto (match video)</option>
+            <option value="16/10">16:10</option>
+            <option value="16/9">16:9</option>
+            <option value="4/3">4:3</option>
+            <option value="1/1">1:1</option>
+            <option value="9/16">9:16 portrait</option>
+          </select>
+        </div>
+        <div class="row">
+          <label class="check"><input id="showControls" type="checkbox"> Show playback controls</label>
+        </div>
+        <div class="row" id="inlineRow" hidden>
+          <label class="check"><input id="inlineVideo" type="checkbox"> Pack the video into the HTML</label>
+          <p class="hint">Leave this off when the clip will live on your site. The embed then points at the filename. Packing is limited to 8 MB.</p>
+        </div>
+      </details>
+
+      <details open>
+        <summary>Window</summary>
+        <div class="row">
+          <span class="lbl">Chrome</span>
+          <div class="seg" id="themeSeg" role="group" aria-label="Window theme">
+            <button type="button" data-v="light" class="active" aria-pressed="true">Light</button>
+            <button type="button" data-v="dark" aria-pressed="false">Dark</button>
+          </div>
+        </div>
+        <div class="row">
+          <span class="lbl">Toolbar</span>
+          <div class="seg" id="toolbarSeg" role="group" aria-label="Toolbar">
+            <button type="button" data-v="full" class="active" aria-pressed="true">Full</button>
+            <button type="button" data-v="minimal" aria-pressed="false">Minimal</button>
+          </div>
+        </div>
+        <div class="row">
+          <span class="lbl">Traffic lights</span>
+          <div class="seg" id="lightsSeg" role="group" aria-label="Traffic lights">
+            <button type="button" data-v="on" class="active" aria-pressed="true">Show</button>
+            <button type="button" data-v="off" aria-pressed="false">Hide</button>
+          </div>
+        </div>
+        <div class="row"><div class="head"><label for="glass">Glass</label><output></output></div><input id="glass" type="range" min="0" max="85" value="32" data-unit="%"></div>
+        <div class="row"><div class="head"><label for="frost">Frost</label><output></output></div><input id="frost" type="range" min="0" max="40" value="16" data-unit=" px"></div>
+        <div class="row"><div class="head"><label for="frame">Frame</label><output></output></div><input id="frame" type="range" min="4" max="32" value="14" data-unit=" px"></div>
+        <div class="row"><div class="head"><label for="radius">Corners</label><output></output></div><input id="radius" type="range" min="8" max="40" value="26" data-unit=" px"></div>
+        <div class="row"><div class="head"><label for="shadow">Shadow</label><output></output></div><input id="shadow" type="range" min="0" max="100" value="50"></div>
+        <div class="row"><div class="head"><label for="width">Width</label><output></output></div><input id="width" type="range" min="480" max="1400" value="1100" data-unit=" px"></div>
+        <div class="row"><div class="head"><label for="pad">Stage padding</label><output></output></div><input id="pad" type="range" min="12" max="96" value="48" data-unit=" px"></div>
+      </details>
+
+      <details open>
+        <summary>Background</summary>
+        <div class="row">
+          <div class="presets" id="presets"></div>
+          <button class="textbtn" id="bgUpload" type="button" style="margin-top:8px">Upload image</button>
+          <input id="bgFile" type="file" accept="image/*">
+        </div>
+        <div class="row">
+          <label for="bgUrl">Or image URL / path</label>
+          <input id="bgUrl" type="text" placeholder="https://…/background.jpg" spellcheck="false">
+        </div>
+        <div class="row">
+          <span class="lbl">Solid color</span>
+          <div class="color-row">
+            <input id="bgColor" type="color" value="#ee6a4b" aria-label="Background color">
+            <span class="hint" style="margin:0">Replaces the preset</span>
+          </div>
+        </div>
+        <div class="row"><div class="head"><label for="bgBlur">Blur</label><output></output></div><input id="bgBlur" type="range" min="0" max="30" value="0" data-unit=" px"></div>
+        <div class="row"><div class="head"><label for="bgDim">Darken</label><output></output></div><input id="bgDim" type="range" min="0" max="70" value="0" data-unit="%"></div>
+      </details>
+
+      <p class="hint foot" id="exportHint">Upload a video to build an embed for your site.</p>
+    </aside>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const $ = (id) => document.getElementById(id);
+
+  const icon = (paths, size = 20, weight = 1.8) =>
+    `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="${weight}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+
+  const I = {
+    sidebar: '<rect x="3" y="4" width="18" height="16" rx="3.5"/><path d="M9.5 4v16"/>',
+    back: '<path d="M15 5 8 12l7 7"/>',
+    fwd: '<path d="m9 5 7 7-7 7"/>',
+    share: '<path d="M12 16V4M8 8l4-4 4 4"/><path d="M8 11H7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    tabs: '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.2 2.4 3.4 5.5 3.4 9s-1.2 6.6-3.4 9c-2.2-2.4-3.4-5.5-3.4-9s1.2-6.6 3.4-9z"/>',
+    upload: '<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
+    copy: '<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H16"/>',
+    download: '<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>',
+    expand: '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>'
+  };
+
+  $('uploadIcon').innerHTML = icon(I.upload, 18);
+  $('copyIcon').innerHTML = icon(I.copy, 18);
+  $('downloadBtn').innerHTML = icon(I.download, 18);
+  $('previewIcon').innerHTML = icon(I.expand, 18);
+  const macShortcut = /Mac|iPhone|iPad/.test(navigator.platform);
+  $('previewKey').textContent = macShortcut ? '⌘⇧P' : 'Ctrl+Shift+P';
+  $('previewBtn').title = macShortcut
+    ? 'Fill the tab. ⌘⇧P shows the controls again.'
+    : 'Fill the tab. Ctrl+Shift+P shows the controls again.';
+  $('faviconFallback').innerHTML = icon(I.globe, 18);
+
+  const photo = (id) => ({
+    full: `https://images.unsplash.com/${id}?auto=format&w=1800&q=80`,
+    thumb: `https://images.unsplash.com/${id}?auto=format&w=160&q=50`
+  });
+  const cssUrl = (url) => `url('${String(url).replace(/['\\\n\r]/g, encodeURIComponent)}')`;
+  const imgCss = (url) => `${cssUrl(url)} center/cover no-repeat`;
+  const PRESETS = [
+    { name: 'Sunset', css: 'radial-gradient(at 18% 22%, #ffb27a 0, transparent 52%), radial-gradient(at 82% 8%, #f04b32 0, transparent 50%), radial-gradient(at 75% 92%, #ffc9a8 0, transparent 55%), radial-gradient(at 5% 90%, #e8472f 0, transparent 45%), #ee6a4b' },
+    { name: 'Ocean', css: 'radial-gradient(at 15% 20%, #6fd3ff 0, transparent 52%), radial-gradient(at 85% 15%, #8a6bff 0, transparent 50%), radial-gradient(at 70% 90%, #37d4c6 0, transparent 55%), #3a63d8' },
+    { name: 'Mint', css: 'radial-gradient(at 20% 15%, #f6ffd4 0, transparent 50%), radial-gradient(at 85% 25%, #7fd6e8 0, transparent 50%), radial-gradient(at 40% 95%, #b8f2d0 0, transparent 55%), #9fe3c4' },
+    { name: 'Midnight', css: 'radial-gradient(at 20% 15%, #4b4fd0 0, transparent 50%), radial-gradient(at 85% 30%, #9b4fd0 0, transparent 50%), radial-gradient(at 40% 100%, #1c2b6b 0, transparent 55%), #14162d' },
+    { name: 'Mountains', ...photo('photo-1500530855697-b586d89ba3ee') },
+    { name: 'Lake', ...photo('photo-1470770841072-f978cf4d019e') },
+    { name: 'Night sky', ...photo('photo-1519681393784-d120267933ba') },
+    { name: 'Sunrise', ...photo('photo-1470252649378-9c29740c9fa8') }
+  ].map((preset) => ({
+    name: preset.name,
+    bg: preset.css || imgCss(preset.full),
+    thumb: preset.css || imgCss(preset.thumb)
+  }));
+
+  const state = {
+    previewSrc: '',
+    exportSrc: '',
+    videoFile: null,
+    faviconSrc: '',
+    faviconIsFile: false,
+    bg: PRESETS[0].bg,
+    bgKey: 0,
+    bgFile: null,
+    dims: null
+  };
+
+  let videoObjectUrl = null;
+  let bgObjectUrl = null;
+  let toastTimer = 0;
+
+  const esc = (value) => String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+
+  const cleanCss = (value) => String(value).replace(/[<>]/g, '');
+
+  function toast(message) {
+    const node = $('toast');
+    node.textContent = message;
+    node.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => node.classList.remove('show'), 3200);
+  }
+
+  function formatBytes(bytes) {
+    if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  }
+
+  function usableAssetUrl(value) {
+    const next = String(value || '').trim();
+    if (!next || /[<>\s]/.test(next)) return '';
+    if (/^javascript:/i.test(next)) return '';
+    if (/^data:/i.test(next) && !/^data:image\/(?:png|jpe?g|gif|webp|svg\+xml)/i.test(next)) return '';
+    return next;
+  }
+
+  function activeSeg(id) {
+    const button = $(id).querySelector('button.active');
+    return button ? button.dataset.v : '';
+  }
+
+  function params() {
+    const selected = $('ratio').value;
+    let ratio;
+    if (selected === 'auto') {
+      ratio = state.dims
+        ? { css: `${state.dims.w} / ${state.dims.h}`, n: state.dims.w / state.dims.h }
+        : { css: '16 / 10', n: 1.6 };
+    } else {
+      const [width, height] = selected.split('/').map(Number);
+      ratio = { css: `${width} / ${height}`, n: width / height };
+    }
+    return {
+      glass: +$('glass').value / 100,
+      frost: +$('frost').value,
+      frame: +$('frame').value,
+      radius: +$('radius').value,
+      blur: +$('bgBlur').value,
+      dim: +$('bgDim').value / 100,
+      width: +$('width').value,
+      pad: +$('pad').value,
+      shadow: +$('shadow').value,
+      ratio,
+      fit: activeSeg('fitSeg') || 'contain',
+      theme: activeSeg('themeSeg') || 'light',
+      toolbar: activeSeg('toolbarSeg') !== 'minimal',
+      lights: activeSeg('lightsSeg') !== 'off',
+      bg: state.bg
+    };
+  }
+
+  function chromeTokens(p) {
+    const dark = p.theme === 'dark';
+    return {
+      bg: dark ? `rgba(28, 28, 30, ${p.glass})` : `rgba(255, 255, 255, ${p.glass})`,
+      text: dark ? '#f5f5f7' : '#1d1d1f',
+      icon: dark ? 'rgba(255, 255, 255, 0.82)' : '#4a4a4f',
+      addr: dark ? '#f4f4f6' : '#2a2a2e',
+      pill: dark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(255, 255, 255, 0.55)',
+      pillLine: dark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(255, 255, 255, 0.7)',
+      border: dark ? 'rgba(255, 255, 255, 0.16)' : 'rgba(255, 255, 255, 0.66)',
+      inset: dark ? 'rgba(255, 255, 255, 0.18)' : 'rgba(255, 255, 255, 0.72)',
+      contentBg: dark ? '#101012' : '#fff'
+    };
+  }
+
+  function shadowCss(p, tokens) {
+    if (p.shadow <= 0) return `inset 0 1px 0 ${tokens.inset}`;
+    const k = p.shadow / 50;
+    const far = Math.min(0.48, 0.22 * k).toFixed(3);
+    const near = Math.min(0.28, 0.12 * k).toFixed(3);
+    return `0 ${Math.round(22 * k)}px ${Math.round(58 * k)}px rgba(0, 0, 0, ${far}), 0 ${Math.round(2 * k)}px ${Math.round(8 * k)}px rgba(0, 0, 0, ${near}), inset 0 1px 0 ${tokens.inset}`;
+  }
+
+  function addressHTML(name, favicon) {
+    const mark = favicon
+      ? `<img class="bm-favicon" src="${esc(favicon)}" alt="" draggable="false">`
+      : icon(I.globe, 17);
+    return `${mark}<span>${esc(name || 'yourwebsite.com')}</span>`;
+  }
+
+  function markup({ src, name, favicon, id, controls }) {
+    const ico = (paths, extra = '') => `<span class="bm-ico"${extra}>${icon(paths)}</span>`;
+    const idAttr = id ? ` id="${id}"` : '';
+    const srcAttr = src ? ` src="${esc(src)}"` : '';
+    const controlsAttr = controls ? ' controls' : '';
+    return `<div class="bm-stage"${idAttr}>
+  <div class="bm-browser">
+    <div class="bm-bar">
+      <div class="bm-lights" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="bm-pill bm-nav">${ico(I.sidebar)}${ico(I.back)}${ico(I.fwd, ' style="opacity:.45"')}</div>
+      <div class="bm-pill bm-address">${addressHTML(name, favicon)}</div>
+      <div class="bm-pill bm-actions">${ico(I.share)}${ico(I.plus)}${ico(I.tabs)}</div>
+    </div>
+    <div class="bm-content">
+      <video${srcAttr}${controlsAttr} autoplay muted loop playsinline disablepictureinpicture></video>
+    </div>
+  </div>
+</div>`;
+  }
+
+  function css(p, scope) {
+    const root = scope ? `${scope}.bm-stage` : '.bm-stage';
+    const c = chromeTokens(p);
+    const inner = Math.max(8, Math.round(p.radius * 0.72));
+    const maxW = p.ratio.n < 1 ? Math.min(p.width, 560) : p.width;
+    const stageRadius = Math.max(18, p.radius + 8);
+    const navDisplay = p.toolbar ? 'flex' : 'none';
+    return `${root} {
+  container-type: inline-size;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  padding: ${p.pad}px;
+  display: grid;
+  place-items: center;
+  border-radius: ${stageRadius}px;
+  background: #d7d7d4;
+}
+${root} * { box-sizing: border-box; }
+${root}::before {
+  content: "";
+  position: absolute;
+  inset: -48px;
+  background: ${cleanCss(p.bg)};
+  filter: blur(${p.blur}px);
+  transform: scale(1.06);
+  z-index: -2;
+}
+${root}::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, ${p.dim});
+  z-index: -1;
+  pointer-events: none;
+}
+${root} .bm-browser {
+  position: relative;
+  width: min(100%, ${maxW}px);
+  padding: 0 ${p.frame}px ${p.frame}px;
+  border-radius: ${p.radius}px;
+  background: ${c.bg};
+  -webkit-backdrop-filter: blur(${p.frost}px) saturate(180%);
+  backdrop-filter: blur(${p.frost}px) saturate(180%);
+  border: 1px solid ${c.border};
+  box-shadow: ${shadowCss(p, c)};
+  color: ${c.text};
+  font: 15px/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+${root} .bm-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 62px;
+  padding: 0 6px;
+}
+${root} .bm-lights { display: ${p.lights ? 'flex' : 'none'}; gap: 8px; padding: 0 4px; }
+${root} .bm-lights i { width: 13px; height: 13px; border-radius: 50%; background: #ff5f57; }
+${root} .bm-lights i:nth-child(2) { background: #febc2e; }
+${root} .bm-lights i:nth-child(3) { background: #28c840; }
+${root} .bm-pill {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  border-radius: 999px;
+  background: ${c.pill};
+  box-shadow: inset 0 0 0 1px ${c.pillLine};
+}
+${root} .bm-nav, ${root} .bm-actions { display: ${navDisplay}; padding: 0 5px; gap: 2px; }
+${root} .bm-ico { width: 34px; height: 34px; display: grid; place-items: center; color: ${c.icon}; }
+${root} .bm-address {
+  flex: 1;
+  min-width: 0;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 16px;
+  color: ${c.addr};
+}
+${root} .bm-favicon { width: 18px; height: 18px; border-radius: 4px; object-fit: cover; flex: 0 0 auto; }
+${root} .bm-address svg { flex: 0 0 auto; color: #f04b32; }
+${root} .bm-address span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+${root} .bm-content {
+  position: relative;
+  aspect-ratio: ${p.ratio.css};
+  overflow: hidden;
+  background: ${c.contentBg};
+  border-radius: ${inner}px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+${root} .bm-content video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: ${p.fit};
+  background: ${c.contentBg};
+}
+@container (max-width: 640px) {
+  ${root} .bm-lights, ${root} .bm-nav { display: none; }
+  ${root} .bm-bar { height: 50px; gap: 8px; }
+  ${root} .bm-pill { height: 34px; }
+  ${root} .bm-address { font-size: 12px; padding: 0 10px; }
+}
+@container (max-width: 420px) {
+  ${root} .bm-actions { display: none; }
+}`;
+  }
+
+  const mount = $('mount');
+  mount.innerHTML = markup({
+    src: '',
+    name: $('siteName').value,
+    favicon: '',
+    controls: false
+  });
+  const content = mount.querySelector('.bm-content');
+  const video = mount.querySelector('video');
+  video.hidden = true;
+  video.tabIndex = 0;
+  video.setAttribute('aria-label', 'Website preview. Activate to play or pause.');
+
+  const empty = document.createElement('button');
+  empty.type = 'button';
+  empty.className = 'empty';
+  empty.innerHTML = `<div><div class="up">${icon(I.upload, 22)}</div><b>Upload your video</b><p>Click here, or drop a file on the page.</p></div>`;
+  content.appendChild(empty);
+  const emptyTitle = empty.querySelector('b');
+  const emptyCopy = empty.querySelector('p');
+
+  function resetEmptyCopy() {
+    emptyTitle.textContent = 'Upload your video';
+    emptyCopy.textContent = 'Click here, or drop a file on the page.';
+  }
+
+  function siteName() {
+    return $('siteName').value.trim() || 'yourwebsite.com';
+  }
+
+  let addressKey = '';
+  function syncAddress() {
+    const key = `${siteName()}\n${state.faviconSrc}`;
+    if (key === addressKey) return;
+    addressKey = key;
+    mount.querySelector('.bm-address').innerHTML = addressHTML(siteName(), state.faviconSrc);
+  }
+
+  function render() {
+    document.querySelectorAll('input[type="range"]').forEach((range) => {
+      const output = range.closest('.row').querySelector('output');
+      if (output) output.textContent = range.value + (range.dataset.unit || '');
+    });
+    $('bmStyle').textContent = css(params());
+    syncAddress();
+    video.controls = $('showControls').checked;
+    paintFaviconPreview();
+    syncChip();
+    updateHint();
+    $('uploadLabel').textContent = state.exportSrc ? 'Replace video' : 'Upload video';
+    const ready = Boolean(state.exportSrc);
+    $('copyBtn').disabled = !ready;
+    $('downloadBtn').disabled = !ready;
+  }
+
+  function paintFaviconPreview() {
+    const img = $('faviconImg');
+    if (state.faviconSrc) {
+      if (img.getAttribute('src') !== state.faviconSrc) img.src = state.faviconSrc;
+      img.hidden = false;
+      $('faviconFallback').hidden = true;
+      $('faviconClear').hidden = false;
+    } else {
+      img.hidden = true;
+      img.removeAttribute('src');
+      $('faviconFallback').hidden = false;
+      $('faviconClear').hidden = true;
+    }
+  }
+
+  function syncChip() {
+    const chip = $('fileChip');
+    if (!state.videoFile) {
+      chip.hidden = true;
+      chip.textContent = '';
+      chip.title = '';
+      return;
+    }
+    const label = `${state.videoFile.name} · ${formatBytes(state.videoFile.size)}`;
+    chip.hidden = false;
+    chip.textContent = label;
+    chip.title = label;
+  }
+
+  function updateHint() {
+    const hint = $('exportHint');
+    if (!state.exportSrc) {
+      hint.textContent = 'Upload a video to build an embed for your site. The copied block is HTML and CSS, scoped so it will not restyle the rest of the page.';
+      return;
+    }
+    if (state.videoFile && $('inlineVideo').checked) {
+      hint.textContent = `Copy embed will pack ${state.videoFile.name} into the HTML. Fine for a short clip. For a real page, leave this off and host the file.`;
+      return;
+    }
+    if (state.videoFile) {
+      hint.textContent = `Copy embed points at ${state.videoFile.name}. Put that file next to the page, or paste a hosted URL above and copy again.`;
+      return;
+    }
+    hint.textContent = `Copy embed loads the video from ${state.exportSrc}. Favicon and these window settings are included.`;
+  }
+
+  function showVideo(src) {
+    resetEmptyCopy();
+    const applyDims = () => {
+      if (!video.videoWidth) return;
+      state.dims = { w: video.videoWidth, h: video.videoHeight };
+      render();
+    };
+    video.onloadedmetadata = applyDims;
+    video.onerror = () => {
+      video.hidden = true;
+      empty.hidden = false;
+      emptyTitle.textContent = 'Can’t preview this video';
+      emptyCopy.textContent = 'The embed still keeps this address. MP4 or WebM previews most reliably.';
+      toast('This browser can’t play that video here. You can still copy the embed.');
+    };
+    if (src) video.src = src;
+    else video.removeAttribute('src');
+    video.hidden = !src;
+    empty.hidden = Boolean(src);
+    if (src) video.play().catch(() => {});
+    if (video.readyState >= 1) applyDims();
+  }
+
+  function releaseVideoUrl() {
+    if (!videoObjectUrl) return;
+    URL.revokeObjectURL(videoObjectUrl);
+    videoObjectUrl = null;
+  }
+
+  function useVideoFile(file) {
+    const looksLikeVideo = file && (file.type.startsWith('video/') || /\.(webm|mp4|m4v|mov|ogv|ogg|mkv)$/i.test(file.name));
+    if (!looksLikeVideo) {
+      toast('Choose a video file, preferably MP4 or WebM.');
+      return;
+    }
+    releaseVideoUrl();
+    videoObjectUrl = URL.createObjectURL(file);
+    state.videoFile = file;
+    state.previewSrc = videoObjectUrl;
+    state.exportSrc = file.name.split(/[/\\]/).pop() || 'video.mp4';
+    state.dims = null;
+    $('videoUrl').value = '';
+    $('inlineRow').hidden = false;
+    if (file.size > 8 * 1024 * 1024) $('inlineVideo').checked = false;
+    showVideo(videoObjectUrl);
+    render();
+  }
+
+  function useVideoUrl(value) {
+    const next = usableAssetUrl(value);
+    if (!next) {
+      toast('Use a video URL, or a path like videos/demo.mp4.');
+      return;
+    }
+    releaseVideoUrl();
+    state.videoFile = null;
+    state.previewSrc = next;
+    state.exportSrc = next;
+    state.dims = null;
+    $('inlineVideo').checked = false;
+    $('inlineRow').hidden = true;
+    showVideo(next);
+    render();
+  }
+
+  function imageFileToDataURL(file, { max = 1600, square = 0, type = 'image/jpeg', quality = 0.85 } = {}) {
+    return new Promise((resolve, reject) => {
+      const blobUrl = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        if (square) {
+          canvas.width = square;
+          canvas.height = square;
+          const scale = Math.max(square / img.width, square / img.height);
+          const w = img.width * scale;
+          const h = img.height * scale;
+          ctx.drawImage(img, (square - w) / 2, (square - h) / 2, w, h);
+        } else {
+          const scale = Math.min(1, max / Math.max(img.width, img.height));
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          if (type === 'image/jpeg') {
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+          }
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        }
+        URL.revokeObjectURL(blobUrl);
+        resolve(canvas.toDataURL(type, quality));
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(blobUrl);
+        reject(new Error('Could not read image'));
+      };
+      img.src = blobUrl;
+    });
+  }
+
+  async function faviconFromFile(file) {
+    if (!file || !file.type.startsWith('image/')) throw new Error('type');
+    if (file.type === 'image/svg+xml') {
+      const text = await file.text();
+      if (/<script/i.test(text)) throw new Error('svg');
+      return `data:image/svg+xml,${encodeURIComponent(text)}`;
+    }
+    return imageFileToDataURL(file, { square: 64, type: 'image/png' });
+  }
+
+  function clearFavicon() {
+    state.faviconSrc = '';
+    state.faviconIsFile = false;
+    $('faviconUrl').value = '';
+    $('faviconFile').value = '';
+    render();
+  }
+
+  function revokeBg() {
+    if (bgObjectUrl) URL.revokeObjectURL(bgObjectUrl);
+    bgObjectUrl = null;
+    state.bgFile = null;
+  }
+
+  function useBg(bg, key, keepUrl = false) {
+    revokeBg();
+    state.bg = bg;
+    state.bgKey = key;
+    if (!keepUrl) $('bgUrl').value = '';
+    markPreset(key);
+    render();
+  }
+
+  function useBgFile(file) {
+    const looksLikeImage = file && (file.type.startsWith('image/') || /\.(png|jpe?g|gif|webp|svg|avif)$/i.test(file.name));
+    if (!looksLikeImage) {
+      toast('Choose an image for the background.');
+      return;
+    }
+    revokeBg();
+    bgObjectUrl = URL.createObjectURL(file);
+    state.bgFile = file;
+    state.bg = imgCss(bgObjectUrl);
+    state.bgKey = -1;
+    $('bgUrl').value = '';
+    markPreset(-1);
+    render();
+  }
+
+  const presetBox = $('presets');
+  presetBox.innerHTML = PRESETS.map((preset, index) =>
+    `<button type="button" class="preset${index === 0 ? ' active' : ''}" data-i="${index}" title="${esc(preset.name)}" aria-label="${esc(preset.name)}" style="background:${preset.thumb}"></button>`
+  ).join('');
+
+  function markPreset(index) {
+    presetBox.querySelectorAll('.preset').forEach((button) => {
+      button.classList.toggle('active', +button.dataset.i === index);
+    });
+  }
+
+  function bindSeg(id) {
+    const root = $(id);
+    root.addEventListener('click', (event) => {
+      const button = event.target.closest('button');
+      if (!button || !root.contains(button)) return;
+      root.querySelectorAll('button').forEach((item) => {
+        const on = item === button;
+        item.classList.toggle('active', on);
+        item.setAttribute('aria-pressed', String(on));
+      });
+      render();
+    });
+  }
+
+  async function backgroundForExport() {
+    if (!state.bgFile) return state.bg;
+    const type = /png|svg|gif/.test(state.bgFile.type) ? 'image/png' : 'image/jpeg';
+    return imgCss(await imageFileToDataURL(state.bgFile, { max: 1600, type, quality: 0.85 }));
+  }
+
+  function exportFileName(file) {
+    return (file.name || 'video.mp4').split(/[/\\]/).pop() || 'video.mp4';
+  }
+
+  async function buildSnippet() {
+    if (!state.exportSrc) {
+      toast('Upload a video first.');
+      return null;
+    }
+    let src = state.videoFile ? exportFileName(state.videoFile) : state.exportSrc;
+    if (state.videoFile && $('inlineVideo').checked) {
+      if (state.videoFile.size > 8 * 1024 * 1024) {
+        $('inlineVideo').checked = false;
+        toast('That video is over 8 MB, so the embed keeps the filename instead.');
+      } else {
+        src = await readFileAsDataURL(state.videoFile);
+      }
+    }
+    const id = `bmock${Math.random().toString(36).slice(2, 8)}`;
+    const p = params();
+    p.bg = await backgroundForExport();
+    const html = markup({
+      src,
+      name: siteName(),
+      favicon: state.faviconSrc,
+      id,
+      controls: $('showControls').checked
+    });
+    const note = state.videoFile && !String(src).startsWith('data:')
+      ? `<!-- Keep ${exportFileName(state.videoFile).replace(/-->/g, '')} next to the page, or change the video src. -->\n`
+      : '<!-- Paste this block into your page. Styles are scoped to this window. -->\n';
+    return `${note}${html}\n<style>\n${css(p, `#${id}`)}\n</style>\n`;
+  }
+
+  function readFileAsDataURL(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.left = '-9999px';
+      document.body.appendChild(area);
+      area.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } finally { area.remove(); }
+      return ok;
+    }
+  }
+
+  function downloadName() {
+    const slug = siteName().toLowerCase().replace(/^https?:\/\//, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    return `${slug || 'browser'}-mockup.html`;
+  }
+
+  $('uploadBtn').addEventListener('click', () => $('videoFile').click());
+  empty.addEventListener('click', () => $('videoFile').click());
+  $('videoFile').addEventListener('change', (event) => {
+    useVideoFile(event.target.files[0]);
+    event.target.value = '';
+  });
+  $('videoUrl').addEventListener('change', () => {
+    const value = $('videoUrl').value.trim();
+    if (value) useVideoUrl(value);
+  });
+  video.addEventListener('click', () => {
+    if (video.hidden || video.controls) return;
+    if (video.paused) video.play();
+    else video.pause();
+  });
+  video.addEventListener('keydown', (event) => {
+    if (video.hidden || video.controls) return;
+    if (event.key !== ' ' && event.key !== 'Enter') return;
+    event.preventDefault();
+    if (video.paused) video.play();
+    else video.pause();
+  });
+
+  $('faviconUpload').addEventListener('click', () => $('faviconFile').click());
+  $('faviconFile').addEventListener('change', async (event) => {
+    const file = event.target.files[0];
+    event.target.value = '';
+    if (!file) return;
+    try {
+      state.faviconSrc = await faviconFromFile(file);
+      state.faviconIsFile = true;
+      $('faviconUrl').value = '';
+      render();
+    } catch {
+      toast('Could not use that favicon. Try PNG, SVG, or WebP.');
+    }
+  });
+  $('faviconClear').addEventListener('click', clearFavicon);
+  $('faviconUrl').addEventListener('change', () => {
+    const next = usableAssetUrl($('faviconUrl').value);
+    if (!next) {
+      if (!state.faviconIsFile) clearFavicon();
+      else if ($('faviconUrl').value.trim()) toast('That favicon address is not usable.');
+      return;
+    }
+    const probe = new Image();
+    probe.onload = () => {
+      state.faviconSrc = next;
+      state.faviconIsFile = false;
+      render();
+    };
+    probe.onerror = () => {
+      state.faviconSrc = next;
+      state.faviconIsFile = false;
+      render();
+      toast('Could not preview that favicon. The embed will still use the URL.');
+    };
+    probe.src = next;
+  });
+
+  presetBox.addEventListener('click', (event) => {
+    const button = event.target.closest('.preset');
+    if (!button) return;
+    const index = +button.dataset.i;
+    useBg(PRESETS[index].bg, index);
+  });
+  $('bgUpload').addEventListener('click', () => $('bgFile').click());
+  $('bgFile').addEventListener('change', (event) => {
+    useBgFile(event.target.files[0]);
+    event.target.value = '';
+  });
+  $('bgUrl').addEventListener('change', () => {
+    const next = usableAssetUrl($('bgUrl').value);
+    if (!next) {
+      toast('Use an image URL, or a path like images/bg.jpg.');
+      return;
+    }
+    useBg(imgCss(next), -1, true);
+  });
+  $('bgColor').addEventListener('input', () => useBg($('bgColor').value, -1));
+
+  ['fitSeg', 'themeSeg', 'toolbarSeg', 'lightsSeg'].forEach(bindSeg);
+  ['siteName', 'glass', 'frost', 'frame', 'radius', 'shadow', 'width', 'pad', 'bgBlur', 'bgDim', 'ratio', 'showControls']
+    .forEach((id) => $(id).addEventListener('input', render));
+
+  $('inlineVideo').addEventListener('change', () => {
+    if ($('inlineVideo').checked && state.videoFile && state.videoFile.size > 8 * 1024 * 1024) {
+      $('inlineVideo').checked = false;
+      toast('This video is over 8 MB. Host the file and keep the filename in the embed.');
+    }
+    render();
+  });
+
+  const canvas = $('canvas');
+  let dragDepth = 0;
+  const hasFiles = (event) => event.dataTransfer && [...event.dataTransfer.types].includes('Files');
+  addEventListener('dragenter', (event) => {
+    if (!hasFiles(event)) return;
+    dragDepth += 1;
+    canvas.classList.add('drag');
+  });
+  addEventListener('dragleave', (event) => {
+    if (!hasFiles(event)) return;
+    dragDepth -= 1;
+    if (dragDepth <= 0) {
+      dragDepth = 0;
+      canvas.classList.remove('drag');
+    }
+  });
+  addEventListener('dragover', (event) => {
+    if (!hasFiles(event)) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'copy';
+  });
+  addEventListener('drop', (event) => {
+    if (!hasFiles(event)) return;
+    event.preventDefault();
+    dragDepth = 0;
+    canvas.classList.remove('drag');
+    const file = event.dataTransfer.files[0];
+    if (!file) return;
+    const image = file.type.startsWith('image/') || /\.(png|jpe?g|gif|webp|svg|avif)$/i.test(file.name);
+    if (image) useBgFile(file);
+    else useVideoFile(file);
+  });
+  addEventListener('dragend', () => {
+    dragDepth = 0;
+    canvas.classList.remove('drag');
+  });
+
+  $('copyBtn').addEventListener('click', async () => {
+    const snippet = await buildSnippet();
+    if (!snippet) return;
+    const copied = await copyText(snippet);
+    toast(copied ? 'Embed copied. Paste it into your page.' : 'Could not copy. Use download instead.');
+  });
+
+  $('downloadBtn').addEventListener('click', async () => {
+    const snippet = await buildSnippet();
+    if (!snippet) return;
+    const page = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(siteName())}</title>
+</head>
+<body style="margin:0;background:#ececea">
+${snippet}
+</body>
+</html>`;
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([page], { type: 'text/html' }));
+    link.download = downloadName();
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1500);
+  });
+
+  function setPreview(on) {
+    document.body.classList.toggle('preview-mode', on);
+    $('previewBtn').setAttribute('aria-pressed', String(on));
+  }
+  $('previewBtn').addEventListener('click', () => setPreview(true));
+  addEventListener('keydown', (event) => {
+    if (!(event.metaKey || event.ctrlKey) || !event.shiftKey || event.key.toLowerCase() !== 'p') return;
+    event.preventDefault();
+    setPreview(!document.body.classList.contains('preview-mode'));
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
